@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Reports</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle, lightblue, lightgreen);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    .reports {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 25px;
+    }
+
+    .report-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      transition: 0.3s;
+    }
+
+    .report-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .report-card h2 {
+      margin-bottom: 15px;
+      color: #444;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    tbody tr:hover {
+      background: #f1f1f1;
+    }
+
+    #highestExpense {
+      line-height: 2;
+      font-size: 17px;
+    }
+
+    .badge {
+      background: #28a745;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .amount {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .reports {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Expense Reports</h1>
+
+  <section class="reports">
+    <div class="report-card">
+      <h2>Category Wise Summary</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>%</th>
+          </tr>
+        </thead>
+
+        <tbody id="categoryTable"></tbody>
+      </table>
+    </div>
+
+
+    <div class="report-card">
+      <h2>Highest Expense</h2>
+
+      <div id="highestExpense"></div>
+    </div>
+
+
+    <div class="report-card">
+      <h2>Recent Transactions</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+
+        <tbody id="recentTransactions"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    const expenses = [
+      {
+        date: "2026-07-25",
+        category: "Food",
+        description: "Pizza",
+        amount: 25,
+      },
+
+      {
+        date: "2026-07-24",
+        category: "Transport",
+        description: "Taxi",
+        amount: 18,
+      },
+
+      {
+        date: "2026-07-23",
+        category: "Shopping",
+        description: "Shoes",
+        amount: 90,
+      },
+
+      {
+        date: "2026-07-22",
+        category: "Bills",
+        description: "Electricity Bill",
+        amount: 120,
+      },
+
+      {
+        date: "2026-07-21",
+        category: "Entertainment",
+        description: "Movie Ticket",
+        amount: 15,
+      },
+
+      {
+        date: "2026-07-20",
+        category: "Food",
+        description: "Burger",
+        amount: 30,
+      },
+
+      {
+        date: "2026-07-19",
+        category: "Shopping",
+        description: "T-Shirt",
+        amount: 75,
+      },
+
+      {
+        date: "2026-07-18",
+        category: "Transport",
+        description: "Bus",
+        amount: 12,
+      },
+    ];
+
+    const categoryTable = document.getElementById("categoryTable");
+    const recentTransactions = document.getElementById("recentTransactions");
+    const highestExpense = document.getElementById("highestExpense");
+
+    function showRecentTransactions() {
+      expenses.forEach((expense) => {
+        recentTransactions.innerHTML += `
+<tr>
+<td>${expense.date}</td>
+<td>${expense.category}</td>
+<td>${expense.description}</td>
+<td class="amount">${expense.amount}</td>
+</tr>
+`;
+      });
+    }
+
+    function showCategorySummary() {
+      let summary = {};
+
+      let total = 0;
+
+      expenses.forEach((expense) => {
+        total += expense.amount;
+
+        if (summary[expense.category]) {
+          summary[expense.category] += expense.amount;
+        } else {
+          summary[expense.category] = expense.amount;
+        }
+      });
+
+      for (let category in summary) {
+        let percent = ((summary[category] / total) * 100).toFixed(1);
+
+        categoryTable.innerHTML += `
+
+<tr>
+
+<td>${category}</td>
+
+<td>${summary[category]}</td>
+
+<td>${percent}%</td>
+
+</tr>
+
+`;
+      }
+    }
+
+    function showHighestExpense() {
+      let highest = expenses[0];
+
+      expenses.forEach((expense) => {
+        if (expense.amount > highest.amount) {
+          highest = expense;
+        }
+      });
+
+      highestExpense.innerHTML = `
+
+<p><strong>Category :</strong>
+<span class="badge">${highest.category}</span></p>
+
+<p><strong>Description :</strong>
+${highest.description}</p>
+
+<p><strong>Date :</strong>
+${highest.date}</p>
+
+<p><strong>Amount :</strong>
+
+<span class="amount">${highest.amount}</span>
+
+</p>
+
+`;
+    }
+
+    showRecentTransactions();
+
+    showCategorySummary();
+
+    showHighestExpense();
+  </script>
+</body>
+
+</html>
